@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Source from either the checkout or the installed environment.
+if [[ -z ${BP_ROOT:-} ]]; then
+  BP_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+  case "$BP_ROOT" in
+    */environments) BP_ROOT=$(dirname "$BP_ROOT") ;;
+    */scripts) BP_ROOT=$(dirname "$(dirname "$BP_ROOT")") ;;
+  esac
+fi
+export BP_ROOT
+export HOME="$BP_ROOT/runtime/home" TMPDIR="$BP_ROOT/cache/tmp"
+export XDG_CACHE_HOME="$BP_ROOT/cache" UV_CACHE_DIR="$BP_ROOT/cache/uv" PIP_CACHE_DIR="$BP_ROOT/cache/pip"
+export OPENPI_DATA_HOME="$BP_ROOT/cache/openpi" HF_HOME="$BP_ROOT/cache/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export MPLCONFIGDIR="$BP_ROOT/cache/matplotlib" NUMBA_CACHE_DIR="$BP_ROOT/cache/numba" CUDA_CACHE_PATH="$BP_ROOT/cache/cuda"
+export XLA_PYTHON_CLIENT_PREALLOCATE=false JAX_COMPILATION_CACHE_DIR="$BP_ROOT/cache/jax"
+export PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 LITELLM_LOCAL_MODEL_COST_MAP=True
+export PATH="$BP_ROOT/runtime/bin:$BP_ROOT/environments/paos/bin:$PATH"
+export BP_GATEWAY=http://127.0.0.1:19146
+export BP_SOURCE="$BP_ROOT/upstream/PAMM"
+unset PYTHONPATH

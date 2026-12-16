@@ -1,0 +1,15 @@
+PAMM integration for PhyAgentOS
+The adapter protocol in _core/adapter.py and the components in
+bench_tool (descriptor, lease, invocations) are from
+PhyAgentOS/other-benchmark-humanoiddojo 10f11e3 (Apache License 2.0).
+policy/session.py is adapted from PhyAgentOS/operator-lerobot-runner d13a9a6
+inference/session_endpoint.py (Apache License 2.0).
+LeRobot Inference
+Copyright 2026 PhyAgentOS Contributors
+
+This product includes software developed by the PhyAgentOS contributors.
+Third-party runtime and build dependencies are listed in
+THIRD_PARTY_NOTICES.md and retain their respective licenses.
+
+PAMM, OpenPI, Gemma weights and simulation assets retain their upstream terms.
+They are referenced at deployment and distributed separately.

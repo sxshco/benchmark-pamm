@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Use a dedicated loopback coordinator. Leave the host's default coordinator untouched.
+set -euo pipefail
+root="${BP_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)}"
+cli="$root/environments/paos/bin/dora"
+case "${1:-}" in
+  check|start|stop|list|logs|destroy)
+    exec "$cli" "$@" --coordinator-addr 127.0.0.1 --coordinator-port 16012 ;;
+  up)
+    bash "$root/benchmark-pamm/scripts/dora-service.sh" start ;;
+  *) exec "$cli" "$@" ;;
+esac
