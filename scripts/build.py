@@ -23,8 +23,8 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def pack(name, files):
-    path = OUT / (name + ".tar.gz")
+def pack(name, files, *, output=OUT):
+    path = output / (name + ".tar.gz")
     with (
         path.open("wb") as out,
         gzip.GzipFile(filename="", fileobj=out, mode="wb", mtime=0) as gz,

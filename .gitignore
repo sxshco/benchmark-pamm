@@ -14,6 +14,10 @@ build/
 *.mp4
 *.safetensors
 *.tar.gz
+.local/
+/registration/*/review/
+/registration/*/skill/skill.json
+/registration/*/skill/evidence/
 /acceptance/
 /cache/
 /delivery/

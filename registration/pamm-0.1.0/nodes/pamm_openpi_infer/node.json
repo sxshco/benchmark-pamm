@@ -1,0 +1,25 @@
+{
+  "kind": "node",
+  "name": "pamm_openpi_infer",
+  "version": "0.1.0",
+  "bundle": "artifacts/pamm_openpi_infer-0.1.0-linux-x86_64.tar.gz",
+  "metadata": {
+    "artifact_id": "pamm_openpi_infer-0.1.0-5f01de2f2955-linux-x86_64",
+    "version": "0.1.0",
+    "platform": "linux",
+    "arch": "x86_64",
+    "entrypoint": "pamm_openpi_infer",
+    "artifact_type": "directory_tar_gz",
+    "node_type": "operator",
+    "display_name": "PAMM π0.5 动作推理",
+    "repository": "operator-pamm-openpi",
+    "github_url": "https://github.com/sxshco/benchmark-pamm",
+    "forge_version": 1,
+    "source": {
+      "ref_type": "commit",
+      "ref": "6a1768b748e612325ad2ef499140fcb449ff8caf",
+      "commit_sha": "6a1768b748e612325ad2ef499140fcb449ff8caf",
+      "path": "."
+    }
+  }
+}

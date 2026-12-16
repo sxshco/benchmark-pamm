@@ -102,3 +102,7 @@ Dora 数据流串联 Gateway、`pamm_benchmark` 与 `pamm_openpi_infer`。每个
 离线动作对照使用 Franka 样本。设置 `BP_OBSERVATION` 后执行安装，或将 NPZ 文件放到 `resources/observation.npz`。样本包含 `observation/image` 和 `observation/wrist_image` 两路 224×224×3 的 uint8 图像、20 维 `observation/state` 和标量字符串 `prompt`。执行 `FORCE_PARITY=1 bash benchmark-pamm/scripts/parity.sh`，查看 `runs/parity/<variant>/result.json` 中的误差和输入摘要。
 
 源码固定到 [PAMM 9cbb3d9](https://github.com/HCPLab-SYSU/PAMM/tree/9cbb3d9397019959fc388157b3b5053e69cc16f5)，模型固定到 [Franka π0.5 4d88ea0](https://huggingface.co/pamm-project/pamm-franka-simulation-pi0.5/tree/4d88ea0e3788a59189350130781f6d24d7cb17a8)。依赖清单见 [locks](locks/)，上游组件及模型条款见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+## 平台登记
+
+[登记指南](registration/README.md) 介绍两份 Node 的登记参数、Skill 原包构建、真实仿真录像和离线校验。

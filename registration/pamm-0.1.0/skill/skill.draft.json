@@ -1,0 +1,23 @@
+{
+  "kind": "skill",
+  "name": "pamm",
+  "version": "0.1.0",
+  "bundle": "artifacts/pamm-0.1.0.tar.gz",
+  "metadata": {
+    "display_name": "PAMM 移动操作偏好测评",
+    "description": "在 RoboCasa 中运行 Franka π0.5 策略，按 PAMM 的 agent40 和 seen161 任务目录导出轨迹、任务完成率与偏好评分。",
+    "tags": [
+      "long_horizon",
+      "simulation"
+    ],
+    "forge_version": 1,
+    "profile_labels": {
+      "pi05": "MIX 混合偏好",
+      "pi05_f": "F 功能偏好",
+      "pi05_c": "C 类别偏好",
+      "pi05_g": "G 贪心偏好",
+      "pi05_s": "S 安全偏好"
+    }
+  },
+  "evidence": []
+}
