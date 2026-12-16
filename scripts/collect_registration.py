@@ -52,9 +52,12 @@ def collect(args):
     session = check_gateway(receipt, s)
     episode = args.summary.parent / s["episodes"][0]["request"]
     result = check_episode(episode, "MIX")
+    steps = s["plan"]["max_steps"]
     require(
-        result["steps"] == result["max_steps"] == 4000
-        and result["decisions"] == 400
+        steps in (4000, 6000)
+        and f"seed 42, pi05, {steps} steps:" in events
+        and result["steps"] == result["max_steps"] == steps
+        and result["decisions"] == steps // 10
         and result["diagnostic"],
         "Budget",
     )
@@ -88,8 +91,8 @@ def collect(args):
         profile="pi05",
         core_version=version("phyagentos-ai"),
         environment=environment,
-        task_goal="用 MIX 在 agent40 Case 00 完成 4,000 步诊断测评，采集至少一次环境确认的物体归位，导出双视角录像与轨迹并复算评分。",
-        success_description=f"测评完成 4,000 步、400 次推理。第 {frame:,} 步环境确认 {obj} 归位。官方复算的指标及逐步记录与原始输出一致。四物体任务归位 {result['homes']}/{result['objects']}，整场 success={label}，结束原因为 {result['end_reason']}。",
+        task_goal=f"用 MIX 在 agent40 Case 00 完成 {steps:,} 步诊断测评，采集至少一次环境确认的物体归位，导出双视角录像与轨迹并复算评分。",
+        success_description=f"测评完成 {steps:,} 步、{steps // 10} 次推理。第 {frame:,} 步环境确认 {obj} 归位。官方复算的指标及逐步记录与原始输出一致。四物体任务归位 {result['homes']}/{result['objects']}，整场 success={label}，结束原因为 {result['end_reason']}。",
     )
     review = folder / "review"
     review.mkdir(exist_ok=True)

@@ -5,6 +5,11 @@ umask 077
 cd "${BP_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)}"
 source environments/activate.sh
 d=registration/pamm-0.1.0
+steps=${BP_EVIDENCE_STEPS:-4000}
+case "$steps" in
+  4000|6000) ;;
+  *) echo "BP_EVIDENCE_STEPS must be 4000 or 6000"; exit 2 ;;
+esac
 gateway=registry-deps/gateway-1.1.0-linux-x86_64.tar.gz
 mkdir -p registry-deps cache/logs
 if [[ ! -f $gateway ]]; then
@@ -26,8 +31,8 @@ printf 'Capture directory %s\n' "$capture"
   paos skill install --local "$d/skill/artifacts/pamm-0.1.0.tar.gz" --yes
   diff -qr -x archive-manifest.json "$d/skill/source" "$HOME/.PhyAgentOS/skills/pamm"
   sha256sum "$d"/nodes/*/artifacts/*.tar.gz "$d"/skill/artifacts/*.tar.gz "$gateway"
-  echo "GOAL agent40 case 00, seed 42, pi05, 4000 steps: benchmark one or more verified home events and reproduce the scores. Full episode success is tracked separately."
-  bash benchmark-pamm/scripts/evaluate.sh pi05 --suite agent40 --task-ids 0 --max-steps 4000 --video
+  echo "GOAL agent40 case 00, seed 42, pi05, $steps steps: benchmark one or more verified home events and reproduce the scores. Full episode success is tracked separately."
+  bash benchmark-pamm/scripts/evaluate.sh pi05 --suite agent40 --task-ids 0 --max-steps "$steps" --video
   bash benchmark-pamm/scripts/dora-service.sh stop
 ) | tee "$capture/run.log"
 summary=$(sed -n 's/^SUMMARY //p' "$capture/run.log")

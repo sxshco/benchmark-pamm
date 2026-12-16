@@ -39,7 +39,7 @@ Skill 的 `skill.yaml` 使用 manifest v2，通过 `registry` 锁定 Gateway、�
 
 ## 评测目标
 
-证据任务是在 `pi05` 下对 agent40 Case 00 执行 4,000 步诊断，记录至少一次由仿真环境确认的归位，并通过官方复算。原始录像来自此包本轮生成的 `rollout.mp4`，按文件字节直接复制。采集器检查 Skill 安装内容、归档哈希、Gateway 回执、原始轨迹、环境事件、逐帧解码和评分一致性，然后写入 `skill/skill.json`。
+证据任务是在 `pi05` 下对 agent40 Case 00 执行诊断，记录至少一次由仿真环境确认的归位，并通过官方复算。默认预算为 4,000 步。延长版用 `BP_EVIDENCE_STEPS=6000 bash benchmark-pamm/scripts/run_registration.sh` 执行 6,000 步，脚本逐轮校验启动参数、实测步数和推理次数。原始录像来自此包本轮生成的 `rollout.mp4`，按文件字节直接复制。采集器检查 Skill 安装内容、归档哈希、Gateway 回执、原始轨迹、环境事件、逐帧解码和评分一致性，然后写入 `skill/skill.json`。
 
 `review/evidence.json` 将视频摘要与当前 Skill 原包 SHA 关联，分别记录 `benchmark_status` 和 `robot_success`。前者是测评执行结果，后者是四物体整场任务的完成结果。审核时应按实测范围认定成功。平台接收原包后才生成 revision 和 file_id。
 

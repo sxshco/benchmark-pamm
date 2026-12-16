@@ -176,7 +176,7 @@ def verify(root, require_video=True):
             "Video stream",
         )
         check(
-            proof["homes"] >= 1 and proof["steps"] == 4000 and proof["score_matches"],
+            proof["homes"] >= 1 and proof["steps"] in (4000, 6000) and proof["score_matches"],
             "Declared benchmark goal",
         )
         check(
@@ -197,7 +197,7 @@ def verify(root, require_video=True):
             and metrics["objects"] == proof["objects"]
             and metrics["returned"] == proof["homes"]
             and metrics["steps"] == proof["steps"]
-            and proof["decisions"] == 400
+            and proof["decisions"] == proof["steps"] // 10
             and proof["diagnostic"] is True
             and proof["suite"] == "agent40"
             and proof["seed"] == 42
