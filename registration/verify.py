@@ -50,6 +50,80 @@ def archive_entries(path, expected_sha):
     return files
 
 
+def verify_workflow(root, spec, manifest, archive):
+    folder = root / "review/workflow"
+    report = read(folder / "audit.json")
+    metrics = read(folder / "metrics.json")
+    (evidence,) = spec["evidence"]
+    check(
+        report["kind"] == "benchmark_workflow" and report["bound_sha256"] == sha(archive),
+        "Workflow binding",
+    )
+    check(
+        report["profile"] == evidence["profile"] == "pi05"
+        and evidence["profile"] in manifest["profiles"]
+        and report["core_version"] == evidence["core_version"]
+        and all(evidence[k] for k in ("environment", "task_goal", "success_description")),
+        "Workflow metadata",
+    )
+    check(
+        report["catalog"] == {"agent40": 40, "seen161": 644}
+        and report["suite"] == "agent40"
+        and report["task_id"] == 0
+        and report["seed"] == 42
+        and report["model"]["variant"] == "MIX"
+        and report["benchmark_status"] == "succeeded"
+        and report["diagnostic"] is True
+        and report["decisions"] == 20
+        and report["steps"] == metrics["steps"] == 200
+        and report["robot_success"] is metrics["success"]
+        and report["objects"] == metrics["objects"]
+        and report["homes"] == metrics["returned"],
+        "Benchmark workflow result",
+    )
+    for key in ("metrics.json", "metrics_trace.jsonl"):
+        hashes = report["score_matches"][key]
+        check(
+            hashes["byte_identical"] and sha(folder / key) == hashes["original"] == hashes["rescored"],
+            key,
+        )
+    check(len((folder / "metrics_trace.jsonl").read_text().splitlines()) == 200, "Score rows")
+    video = relative(root / "skill", evidence["path"])
+    for path, digest, dims in (
+        (video, report["video_sha256"], (1280, 800, "10/1", report["frames"])),
+        (folder / "rollout.mp4", report["rollout_sha256"], (448, 224, "20/1", 200)),
+    ):
+        check(sha(path) == digest, "Video SHA-256")
+        stream = json.loads(
+            subprocess.check_output(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-select_streams",
+                    "v:0",
+                    "-count_frames",
+                    "-show_entries",
+                    "stream=nb_read_frames,r_frame_rate,width,height",
+                    "-of",
+                    "json",
+                    str(path),
+                ]
+            )
+        )["streams"][0]
+        check(
+            (stream["width"], stream["height"], stream["r_frame_rate"], int(stream["nb_read_frames"]))
+            == dims,
+            "Frame count or format",
+        )
+    print(
+        "Verified evaluation and official re-score",
+        report["run_id"],
+        "robot success",
+        report["robot_success"],
+    )
+
+
 def verify(root, require_video=True):
     locks = read(root / "locks.json")
     skill = root / "skill"
@@ -133,7 +207,9 @@ def verify(root, require_video=True):
         check(all(k.startswith(key + "/") for k in data) and data[key + "/" + key][1] == 0o755, key)
         print("Verified", key, lock["sha256"])
     print("Verified Skill", locks["skill"]["sha256"])
-    if require_video:
+    if require_video and (root / "review/workflow/audit.json").is_file():
+        verify_workflow(root, spec, manifest, archive)
+    elif require_video:
         proof = read(root / "review/evidence.json")
         (evidence,) = spec["evidence"]
         check(proof["bound_sha256"] == sha(archive), "Package binding")
