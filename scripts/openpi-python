@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Interpreter bridge for the host's OpenPI snapshot and selected device.
+set -eo pipefail
+source "$BP_ROOT/runtime/devices.env"
+source "$BP_ROOT/benchmark-pamm/scripts/node_env.sh" policy
+export PYTHONPATH="$OPENPI_RUNNER_ROOT:$PYTHONPATH"
+unset OPENPI_RUNNER_CONFIG_FACTORY
+if [[ $BP_VARIANT == MIX ]]; then
+  export OPENPI_RUNNER_CONFIG_FACTORY=mixed_bc:config
+fi
+exec "$BP_PYTHON" "$@"

@@ -19,3 +19,5 @@ export PATH="$BP_ROOT/runtime/bin:$BP_ROOT/environments/paos/bin:$PATH"
 export BP_GATEWAY=http://127.0.0.1:19146
 export BP_SOURCE="$BP_ROOT/upstream/PAMM"
 unset PYTHONPATH
+export OPENPI_CHECKPOINT_ROOT="$BP_ROOT/models"
+export OPENPI_RUNNER_PYTHON="$BP_ROOT/benchmark-pamm/scripts/openpi-python"

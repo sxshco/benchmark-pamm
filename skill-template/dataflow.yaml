@@ -16,7 +16,8 @@ nodes:
       policy_command_status: {source: policy/policy_command_status, queue_size: 16}
     outputs: [tool_out, proprio_state, image/main, image/second, policy_command, benchmark_status, benchmark_result]
   - id: policy
-    path: ${FORGE_RUNTIME_BIN}/pamm_openpi_infer
+    path: ${FORGE_RUNTIME_BIN}/openpi_infer
+    args: infer --config openpi.json
     inputs:
       tick: dora/timer/millis/500
       tool_in: {source: gateway/policy_tool_out, queue_size: 32}

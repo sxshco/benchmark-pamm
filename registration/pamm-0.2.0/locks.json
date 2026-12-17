@@ -1,0 +1,44 @@
+{
+  "skill": {
+    "name": "pamm",
+    "version": "0.2.0",
+    "sha256": "2cb0b9a2c265c0a00700262a2d94e24cb956c4791ba78f8fc25dacbdf528526d",
+    "size": 5168
+  },
+  "nodes": {
+    "gateway": {
+      "artifact_id": "gateway-1.1.0-linux-x86_64",
+      "version": "1.1.0",
+      "platform": "linux",
+      "arch": "x86_64",
+      "artifact_type": "executable_tar_gz",
+      "entrypoint": "gateway",
+      "sha256": "bb42c141b299a854fed2ff31f20be5b83551c7c47a30bce06fccd717da202387"
+    },
+    "pamm_benchmark": {
+      "artifact_id": "pamm_benchmark-0.1.0-52cb5d8a9324-linux-x86_64",
+      "version": "0.1.0",
+      "platform": "linux",
+      "arch": "x86_64",
+      "artifact_type": "directory_tar_gz",
+      "entrypoint": "pamm_benchmark",
+      "sha256": "52cb5d8a9324411ee0f66df638b1c7545e6417db76bf9eadc600bc76ea04c5e5"
+    },
+    "openpi_infer": {
+      "artifact_id": "openpi_infer-0.1.0-50f3d06584cb-linux-x86_64",
+      "version": "0.1.0",
+      "platform": "linux",
+      "arch": "x86_64",
+      "artifact_type": "directory_tar_gz",
+      "entrypoint": "openpi_infer",
+      "sha256": "50f3d06584cbc15f30bdc6b3a10674c9b577931bbc730d0d58fb3244256ee5d5"
+    }
+  },
+  "runner": {
+    "source": "https://github.com/sxshco/operator-openpi-runner",
+    "commit": "5116e12f3d3e2e64f199acf1e6d01ba378098646",
+    "sha256": "50f3d06584cbc15f30bdc6b3a10674c9b577931bbc730d0d58fb3244256ee5d5"
+  },
+  "source": "https://github.com/sxshco/benchmark-pamm",
+  "commit": "6a1768b748e612325ad2ef499140fcb449ff8caf"
+}

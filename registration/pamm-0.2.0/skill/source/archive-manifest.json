@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "SKILL.md",
+      "size": 1122,
+      "sha256": "893fa4e2da47149237774738d827257b4ba9c0473cadcae5747bf9026370c424"
+    },
+    {
+      "path": "profiles/pi05/dataflow.yaml",
+      "size": 1263,
+      "sha256": "9c54fcf9bd194b980b9695779bd5a12835e555cafe16b841257b6e5bb393d1fa"
+    },
+    {
+      "path": "profiles/pi05/gateway.yaml",
+      "size": 3777,
+      "sha256": "aa11f0295ea19248b4c108e50b6105e631e4325bb9e2d252cf52de52d23e3c43"
+    },
+    {
+      "path": "profiles/pi05/openpi.json",
+      "size": 1162,
+      "sha256": "cf8f61d9b84a97bf036481fc458eb7bd02a0e373c73d1ed9d9b0fe2ed29b5af5"
+    },
+    {
+      "path": "profiles/pi05_c/dataflow.yaml",
+      "size": 1263,
+      "sha256": "9c54fcf9bd194b980b9695779bd5a12835e555cafe16b841257b6e5bb393d1fa"
+    },
+    {
+      "path": "profiles/pi05_c/gateway.yaml",
+      "size": 3777,
+      "sha256": "aa11f0295ea19248b4c108e50b6105e631e4325bb9e2d252cf52de52d23e3c43"
+    },
+    {
+      "path": "profiles/pi05_c/openpi.json",
+      "size": 1152,
+      "sha256": "7bf424f0516ed9922fc3a2ede54c09e900335d02ec6bd780c10b2463c34f2db8"
+    },
+    {
+      "path": "profiles/pi05_f/dataflow.yaml",
+      "size": 1263,
+      "sha256": "9c54fcf9bd194b980b9695779bd5a12835e555cafe16b841257b6e5bb393d1fa"
+    },
+    {
+      "path": "profiles/pi05_f/gateway.yaml",
+      "size": 3777,
+      "sha256": "aa11f0295ea19248b4c108e50b6105e631e4325bb9e2d252cf52de52d23e3c43"
+    },
+    {
+      "path": "profiles/pi05_f/openpi.json",
+      "size": 1152,
+      "sha256": "bddb5278c9944d665e571ba50ae9ee8ce5226204627031e865711253d7bc9079"
+    },
+    {
+      "path": "profiles/pi05_g/dataflow.yaml",
+      "size": 1263,
+      "sha256": "9c54fcf9bd194b980b9695779bd5a12835e555cafe16b841257b6e5bb393d1fa"
+    },
+    {
+      "path": "profiles/pi05_g/gateway.yaml",
+      "size": 3777,
+      "sha256": "aa11f0295ea19248b4c108e50b6105e631e4325bb9e2d252cf52de52d23e3c43"
+    },
+    {
+      "path": "profiles/pi05_g/openpi.json",
+      "size": 1152,
+      "sha256": "265b360f464f36e923444643b2e2b019d242170ba45ea49cd67f77bb8f087baf"
+    },
+    {
+      "path": "profiles/pi05_s/dataflow.yaml",
+      "size": 1263,
+      "sha256": "9c54fcf9bd194b980b9695779bd5a12835e555cafe16b841257b6e5bb393d1fa"
+    },
+    {
+      "path": "profiles/pi05_s/gateway.yaml",
+      "size": 3777,
+      "sha256": "aa11f0295ea19248b4c108e50b6105e631e4325bb9e2d252cf52de52d23e3c43"
+    },
+    {
+      "path": "profiles/pi05_s/openpi.json",
+      "size": 1152,
+      "sha256": "a96b97eb8373ade706c615bc06a6de889bf5c46b77da096256ebcfc129d0bc0f"
+    },
+    {
+      "path": "skill.yaml",
+      "size": 2650,
+      "sha256": "fe423bfb9528aeb3abf5f79ca3195b2fd89ad0717ea3ca98f769e4d513bfbd05"
+    },
+    {
+      "path": "start.sh",
+      "size": 1145,
+      "sha256": "cf1e44a397e3cb785cc0442120eef31426a17dcd02cdc2bbcac4d626a782bf66"
+    }
+  ]
+}

@@ -1,17 +1,21 @@
 """Compare upstream inference against ten Forge round-trips using identical noise."""
 
+import gc
 import hashlib
 import json
+import os
 import sys
 import time
 
 import jax
 import numpy as np
 from forge_msgs import Image, JointCommand, JointState
+from openpi_profiles import profile
+from openpi_runner.config import Config
+from openpi_runner.model import ChunkPolicy
 from training.infer import load
 
-from _core.contract import ACTION, CAMERAS, ROOT, STATE, episode_seed
-from policy.model import ChunkPolicy
+from _core.contract import ACTION, CAMERAS, ROOT, STATE, episode_seed, identity
 
 v = sys.argv[1]
 assert jax.default_backend() == "gpu"
@@ -29,7 +33,16 @@ loaded = time.monotonic()
 model._rng = jax.random.key(seed)
 ref = np.asarray(model.infer(frame)["actions"], np.float32)
 print(v, "official inference", ref.shape, time.monotonic() - loaded, flush=True)
-wrapped = ChunkPolicy(v, model)
+cfg = Config(**profile(v))
+if v == "MIX":
+    os.environ["OPENPI_RUNNER_CONFIG_FACTORY"] = "mixed_bc:config"
+else:
+    os.environ.pop("OPENPI_RUNNER_CONFIG_FACTORY", None)
+# Drop the reference before initializing the independent runner on the same device.
+del model
+gc.collect()
+wrapped = ChunkPolicy(cfg)
+assert wrapped.info == identity(v)
 wrapped.reset(seed)
 
 
@@ -43,7 +56,20 @@ native = {
 }
 for key in CAMERAS.values():
     native[key] = Image.from_arrow(Image.from_numpy(frame[key], "rgb8").to_arrow()).to_numpy()
-actual = np.stack([roundtrip(JointCommand, wrapped.act(native), ACTION) for _ in range(10)])
+actual = np.stack(
+    [
+        roundtrip(
+            JointCommand,
+            wrapped.act(
+                native["observation/state"],
+                {port: native[name] for port, name in CAMERAS.items()},
+                native["prompt"],
+            ),
+            ACTION,
+        )
+        for _ in range(10)
+    ]
+)
 assert ref.shape == actual.shape == (10, 12) and np.isfinite(actual).all() and wrapped.decisions == 1
 diff = float(np.max(np.abs(ref - actual)))
 np.savez(out / "actions.npz", official=ref, transport=actual)

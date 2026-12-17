@@ -14,7 +14,7 @@ from audit import check_gateway, load, sha
 root = Path(os.environ["BP_ROOT"])
 repo = Path(__file__).resolve().parents[1]
 source = Path(sys.argv[1]).resolve()
-reg = root / "registration/pamm-0.1.0"
+reg = root / "registration/pamm-0.2.0"
 data = load(source / "audit.json")
 skill = load(reg / "skill/skill.draft.json")
 archive = reg / "skill" / skill["bundle"]

@@ -56,7 +56,9 @@ def verify_workflow(root, spec, manifest, archive):
     metrics = read(folder / "metrics.json")
     (evidence,) = spec["evidence"]
     check(
-        report["kind"] == "benchmark_workflow" and report["bound_sha256"] == sha(archive),
+        report["node_locks"] == manifest["artifacts"]["nodes"]
+        and report["kind"] == "benchmark_workflow"
+        and report["bound_sha256"] == sha(archive),
         "Workflow binding",
     )
     check(
@@ -161,13 +163,33 @@ def verify(root, require_video=True):
             check(asset in files, asset)
         check(set(profile["required_binaries"]) == set(locks["nodes"]), "Required binaries")
         check(set(profile["environment"]) == {"BP_VARIANT"}, "Portable environment")
+        p = str(PurePosixPath(profile["dataflow"]).parent / "openpi.json")
+        cfg = json.loads(files[p][0])
+        variant = profile["environment"]["BP_VARIANT"]
+        check(
+            p in profile["required_assets"]
+            and cfg["checkpoint"] == variant
+            and cfg["train_config"] == "pi05_pamm_" + variant
+            and cfg["horizon"] == 10
+            and len(cfg["state_joints"]) == 20
+            and len(cfg["joints"]) == 12,
+            "OpenPI profile",
+        )
+        flow = yaml.safe_load(files[profile["dataflow"]][0])
+        (runner,) = (n for n in flow["nodes"] if n["id"] == "policy")
+        check(
+            runner["path"] == "${FORGE_RUNTIME_BIN}/openpi_infer"
+            and runner["args"] == "infer --config openpi.json",
+            "OpenPI dataflow",
+        )
     gateway = locks["nodes"]["gateway"]
     check(
         gateway["artifact_id"] == "gateway-1.1.0-linux-x86_64"
         and gateway["sha256"] == "bb42c141b299a854fed2ff31f20be5b83551c7c47a30bce06fccd717da202387",
         "Gateway",
     )
-    for key in ("pamm_benchmark", "pamm_openpi_infer"):
+    for key in ("pamm_benchmark", "openpi_infer"):
+        repo = locks["runner"] if key == "openpi_infer" else locks
         folder = root / "nodes" / key
         config = read(folder / "node.json")
         m = config["metadata"]
@@ -193,16 +215,23 @@ def verify(root, require_video=True):
             key,
         )
         check(
-            m["github_url"] == locks["source"]
+            m["github_url"] == repo["source"]
             and re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+", m["github_url"]),
             key,
         )
         check(
             m["source"]
-            == dict(ref_type="commit", ref=locks["commit"], commit_sha=locks["commit"], path=".")
-            and re.fullmatch("[0-9a-f]{40}", locks["commit"]),
+            == dict(ref_type="commit", ref=repo["commit"], commit_sha=repo["commit"], path=".")
+            and re.fullmatch("[0-9a-f]{40}", repo["commit"]),
             key,
         )
+        if key == "openpi_infer":
+            check(
+                m["node_type"] == "operator"
+                and m["repository"] == "operator-openpi-runner"
+                and lock["sha256"] == repo["sha256"],
+                "Runner lock",
+            )
         data = archive_entries(relative(folder, config["bundle"]), lock["sha256"])
         check(all(k.startswith(key + "/") for k in data) and data[key + "/" + key][1] == 0o755, key)
         print("Verified", key, lock["sha256"])

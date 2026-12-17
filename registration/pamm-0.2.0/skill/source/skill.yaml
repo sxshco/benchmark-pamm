@@ -1,0 +1,103 @@
+manifest_version: 2
+name: pamm
+version: 0.2.0
+description: PAMM Franka preference benchmark and OpenPI policies
+skill_document: SKILL.md
+gateway_url: http://127.0.0.1:19146
+required_tools:
+- pamm.benchmark.describe
+- pamm.benchmark.run
+- pamm.policy
+profiles:
+  pi05:
+    dataflow: profiles/pi05/dataflow.yaml
+    startup_timeout_s: 360
+    required_binaries:
+    - gateway
+    - pamm_benchmark
+    - openpi_infer
+    required_assets:
+    - profiles/pi05/gateway.yaml
+    - profiles/pi05/openpi.json
+    - start.sh
+    environment:
+      BP_VARIANT: MIX
+  pi05_f:
+    dataflow: profiles/pi05_f/dataflow.yaml
+    startup_timeout_s: 360
+    required_binaries:
+    - gateway
+    - pamm_benchmark
+    - openpi_infer
+    required_assets:
+    - profiles/pi05_f/gateway.yaml
+    - profiles/pi05_f/openpi.json
+    - start.sh
+    environment:
+      BP_VARIANT: F
+  pi05_c:
+    dataflow: profiles/pi05_c/dataflow.yaml
+    startup_timeout_s: 360
+    required_binaries:
+    - gateway
+    - pamm_benchmark
+    - openpi_infer
+    required_assets:
+    - profiles/pi05_c/gateway.yaml
+    - profiles/pi05_c/openpi.json
+    - start.sh
+    environment:
+      BP_VARIANT: C
+  pi05_g:
+    dataflow: profiles/pi05_g/dataflow.yaml
+    startup_timeout_s: 360
+    required_binaries:
+    - gateway
+    - pamm_benchmark
+    - openpi_infer
+    required_assets:
+    - profiles/pi05_g/gateway.yaml
+    - profiles/pi05_g/openpi.json
+    - start.sh
+    environment:
+      BP_VARIANT: G
+  pi05_s:
+    dataflow: profiles/pi05_s/dataflow.yaml
+    startup_timeout_s: 360
+    required_binaries:
+    - gateway
+    - pamm_benchmark
+    - openpi_infer
+    required_assets:
+    - profiles/pi05_s/gateway.yaml
+    - profiles/pi05_s/openpi.json
+    - start.sh
+    environment:
+      BP_VARIANT: S
+artifacts:
+  resolver: registry
+  nodes:
+    gateway:
+      artifact_id: gateway-1.1.0-linux-x86_64
+      version: 1.1.0
+      platform: linux
+      arch: x86_64
+      artifact_type: executable_tar_gz
+      entrypoint: gateway
+      sha256: bb42c141b299a854fed2ff31f20be5b83551c7c47a30bce06fccd717da202387
+    pamm_benchmark:
+      artifact_id: pamm_benchmark-0.1.0-52cb5d8a9324-linux-x86_64
+      version: 0.1.0
+      platform: linux
+      arch: x86_64
+      artifact_type: directory_tar_gz
+      entrypoint: pamm_benchmark
+      sha256: 52cb5d8a9324411ee0f66df638b1c7545e6417db76bf9eadc600bc76ea04c5e5
+    openpi_infer:
+      artifact_id: openpi_infer-0.1.0-50f3d06584cb-linux-x86_64
+      version: 0.1.0
+      platform: linux
+      arch: x86_64
+      artifact_type: directory_tar_gz
+      entrypoint: openpi_infer
+      sha256: 50f3d06584cbc15f30bdc6b3a10674c9b577931bbc730d0d58fb3244256ee5d5

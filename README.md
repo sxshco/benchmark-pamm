@@ -1,6 +1,6 @@
 # PAMM × PhyAgentOS
 
-本工程将 [PAMM](https://github.com/HCPLab-SYSU/PAMM) 的 Franka 仿真测评和 [π0.5 微调模型](https://huggingface.co/pamm-project/pamm-franka-simulation-pi0.5) 封装成 PhyAgentOS 的本地 Skill `pamm`。项目包含测评节点、OpenPI 策略节点、五个模型配置、Forge 工具、安装脚本和测试。
+本工程将 [PAMM](https://github.com/HCPLab-SYSU/PAMM) 的 Franka 仿真测评和 [π0.5 微调模型](https://huggingface.co/pamm-project/pamm-franka-simulation-pi0.5) 封装成 PhyAgentOS 的本地 Skill `pamm`。Skill `0.2.0` 通过 [operator-openpi-runner](https://github.com/sxshco/operator-openpi-runner) 的 `openpi_infer` 节点运行五组策略。PAMM 仓库负责仿真、任务目录、观测和动作映射、评分与归档。
 
 ## 安装
 
@@ -28,7 +28,7 @@ bash benchmark-pamm/scripts/bootstrap.sh
 
 `BP_MODEL_ROOT` 直接包含 `MIX/`、`F/`、`C/`、`G/` 和 `S/`。安装脚本会校验 87 个文件，使用共享参数目录并复制各组归一化统计。设置 `BP_TOKENIZER` 可指定本地 PaliGemma tokenizer。默认从 big_vision 下载并校验。安装预检使用 GPU 0，`BP_GPU` 可指定设备。
 
-所有命令均在 `benchmark-pamm/` 的上级工作目录运行。安装脚本处理 PAMM 固定版本、PhyAgentOS Core 1.2.0、Dora 0.4.1 和 Forge Gateway 1.1.4，在项目内完成本地 Skill 与节点安装。
+所有命令均在 `benchmark-pamm/` 的上级工作目录运行。安装脚本按 [OpenPI 节点锁](locks/openpi.json) 将独立仓库检出到同级的 `operator-openpi-runner/`，校验构建包 SHA-256，安装 PAMM 固定版本、PhyAgentOS Core 1.2.0、Dora 0.4.1 和 Forge Gateway 1.1.4，在项目内完成本地 Skill 与节点安装。
 
 ## 运行一次测评
 
@@ -84,9 +84,9 @@ bash benchmark-pamm/scripts/dora-service.sh stop
 
 ## 组件和接口
 
-[HumanoidDojo](https://github.com/PhyAgentOS/other-benchmark-humanoiddojo) 的 BenchmarkAdapter 和 [LIBERO](https://github.com/PhyAgentOS/benchmark-libero) 的 benchmark.controller 提供测评端点约定。[LeRobot runner](https://github.com/PhyAgentOS/operator-lerobot-runner) 提供常驻策略会话与场景控制约定。PAMM 节点直接调用仓库内的 OpenPI/JAX 加载器，沿用原始参数、归一化统计和 tokenizer。
+[HumanoidDojo](https://github.com/PhyAgentOS/other-benchmark-humanoiddojo) 的 BenchmarkAdapter 和 [LIBERO](https://github.com/PhyAgentOS/benchmark-libero) 的 benchmark.controller 提供测评端点约定。[LeRobot runner](https://github.com/PhyAgentOS/operator-lerobot-runner) 提供常驻策略会话与场景控制约定。[策略配置生成器](scripts/openpi_profiles.py) 将模型身份、相机、通道、动作长度和归一化摘要写入每个 profile 的 `openpi.json`。[宿主启动脚本](scripts/openpi-python) 选择策略环境和 GPU，为 MIX 指定原始 `mixed_bc:config` 工厂。Runner 通过 OpenPI 原生接口加载 JAX 参数与输入输出变换。
 
-Dora 数据流串联 Gateway、`pamm_benchmark` 与 `pamm_openpi_infer`。每个控制步发送两张 224×224 RGB 图像和 20 维状态，场景指令从重置后的环境读取。策略每次输出 10×12 动作块，按帧依次发送 12 维动作。回合标识和帧号配对，重置时清空剩余动作。仿真采用 20 Hz 原生控制、gripper 与 mode 的零阈值、动作边界裁剪及 `annotate_v2`。
+Dora 数据流串联 Gateway、`pamm_benchmark` 与 `openpi_infer`。每个控制步发送两张 224×224 RGB 图像和 20 维状态，场景指令从重置后的环境读取。策略每次输出 10×12 动作块，按帧依次发送 12 维动作。回合标识和帧号配对，重置时清空剩余动作。仿真采用 20 Hz 原生控制、gripper 与 mode 的零阈值、动作边界裁剪及 `annotate_v2`。
 
 ## 验证与维护
 
@@ -94,7 +94,8 @@ Dora 数据流串联 Gateway、`pamm_benchmark` 与 `pamm_openpi_infer`。每个
 | --- | --- |
 | `bash benchmark-pamm/scripts/test.sh` | 运行接入测试与 PAMM 官方测试 |
 | `bash benchmark-pamm/scripts/verify_host.sh --verify` | 检查源码、权重、依赖和构建包 |
-| `bash benchmark-pamm/scripts/accept_profiles.sh` | 从 Skill 停止状态依次测试五种配置，F 组覆盖回合边界停止和续跑 |
+| `bash benchmark-pamm/scripts/accept_profiles.sh` | 在 Dora 已启动、Skill 已停止时依次测试五种配置，F 组覆盖回合边界停止和续跑 |
+| `python benchmark-pamm/scripts/audit_profiles.py` | 在登记版工作区激活环境，核对已安装 Skill、五组实测、离线动作与续跑回执，生成 `acceptance/verified-profiles.json` |
 | `bash benchmark-pamm/scripts/install.sh` | 从当前源码重建并安装，切换工作目录后重新执行 |
 | `bash benchmark-pamm/scripts/package.sh` | 打包接入源码、依赖锁、Skill 和两个节点到 `delivery/` |
 | `bash benchmark-pamm/scripts/dora-service.sh stop` | 关闭空闲的项目专用 Dora 服务 |
@@ -105,4 +106,4 @@ Dora 数据流串联 Gateway、`pamm_benchmark` 与 `pamm_openpi_infer`。每个
 
 ## 平台登记
 
-[登记指南](registration/README.md) 介绍两份 Node 的登记参数、Skill 原包构建、真实仿真录像和离线校验。
+[登记指南](registration/README.md) 介绍两个节点各自的源码和登记参数、Skill 原包构建、真实仿真录像和离线校验。

@@ -1,15 +1,15 @@
 # PAMM 登记材料
 
-本目录提供原包构建、实测证据采集和离线校验工具。平台登记由发布人单独执行。已安装的本地开发版使用 Forge Gateway 1.1.4，登记版锁定公共 Registry 中的 Forge 1 Gateway 1.1.0。
+本目录提供原包构建、实测证据采集和离线校验工具。平台登记由发布人执行。已安装的本地开发版使用 Forge Gateway 1.1.4，登记版锁定公共 Registry 中的 Forge 1 Gateway 1.1.0。
 
 ## 版本文件
 
-[0.1.0 登记目录](pamm-0.1.0/) 保存[测评节点参数](pamm-0.1.0/nodes/pamm_benchmark/node.json)、[推理节点参数](pamm-0.1.0/nodes/pamm_openpi_infer/node.json)、[Skill 元数据草稿](pamm-0.1.0/skill/skill.draft.json)、三个原包和 [依赖锁](pamm-0.1.0/locks.json)。录像、实测结果和带证据的 `skill.json` 保存在独立验收目录。当前阶段为发布准备，平台版本以 Registry 的发布记录为准。
+[0.2.0 登记目录](pamm-0.2.0/) 保存[测评节点参数](pamm-0.2.0/nodes/pamm_benchmark/node.json)、[推理节点参数](pamm-0.2.0/nodes/openpi_infer/node.json)、[Skill 元数据草稿](pamm-0.2.0/skill/skill.draft.json)、三个原包和 [依赖锁](pamm-0.2.0/locks.json)。录像、实测结果和带证据的 `skill.json` 保存在独立验收目录。本次 Skill 使用独立的 `openpi_infer`。历史版本保存在 [0.1.0 登记目录](pamm-0.1.0/)。
 
 在仓库根目录使用 Python 3.11 和 PyYAML 检查随仓库提供的原包。
 
 ```bash
-python registration/verify.py registration/pamm-0.1.0 --packages-only
+python registration/verify.py registration/pamm-0.2.0 --packages-only
 ```
 
 ## 在独立工作目录生成
@@ -39,20 +39,20 @@ uv pip install --python environments/paos/bin/python --target "$r/qt" \
 QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR="$r/xdg" PYTHONPATH="$r/qt" \
   python benchmark-pamm/registration/record_workflow.py "$r/workflow"
 python benchmark-pamm/scripts/collect_workflow.py "$r/workflow"
-python registration/pamm-0.1.0/verify.py
+python registration/pamm-0.2.0/verify.py
 ```
 
-成功条件包括目录与上游逐项一致、Gateway 返回 `succeeded`、轨迹和相机帧完整、指标和逐步评分与官方复算逐字节一致。结果见 `review/workflow/audit.json`。录屏中的 `Robot success` 单独报告四物体任务结果。平台审核人员按本次任务目标确认录像的适用范围。
+成功条件包括目录与上游逐项一致、Gateway 返回 `succeeded`、轨迹和相机帧完整、指标和逐步评分与官方复算逐字节一致。结果见 `review/workflow/audit.json`。录屏中的 `Robot success` 单独报告四物体任务结果。这份录屏的任务目标是通过 PhyAgentOS 运行测评、导出结果并完成独立复算。
 
 ## 文件与顺序
 
 | 顺序 | 登记输入 | 类型 | 平台制品仓库 |
 | --- | --- | --- | --- |
 | 1 | `nodes/pamm_benchmark/node.json` | other | `other-benchmark-pamm` |
-| 2 | `nodes/pamm_openpi_infer/node.json` | operator | `operator-pamm-openpi` |
+| 2 | `nodes/openpi_infer/node.json` | operator | `operator-openpi-runner` |
 | 3 | `skill/skill.json` | skill | 平台托管 |
 
-文件路径均相对于 `registration/pamm-0.1.0/`。两个 Node 各自携带 `artifacts/`，压缩包主入口为 `<entrypoint>/<entrypoint>`，权限为 0755。源码仓库固定为 [sxshco/benchmark-pamm](https://github.com/sxshco/benchmark-pamm)，实现位置使用生成两个 Node 的提交 `6a1768b748e612325ad2ef499140fcb449ff8caf` 和根目录 `.`。发布前确认平台具备源码读取权限，并核对拟用制品仓库的组织绑定。
+文件路径均相对于 `registration/pamm-0.2.0/`。两个 Node 各自携带 `artifacts/`，压缩包主入口为 `<entrypoint>/<entrypoint>`，权限为 0755。两个节点均为 `0.1.0`，根目录为 `.`。测评节点沿用 [benchmark-pamm 6a1768b](https://github.com/sxshco/benchmark-pamm/tree/6a1768b748e612325ad2ef499140fcb449ff8caf) 的制品。推理节点来自 [operator-openpi-runner 5116e12](https://github.com/sxshco/operator-openpi-runner/tree/5116e12f3d3e2e64f199acf1e6d01ba378098646)。发布前确认平台具备源码读取权限，并核对拟用制品仓库的组织绑定。
 
 Skill 的 `skill.yaml` 使用 manifest v2，通过 `registry` 锁定 Gateway、测评节点和 OpenPI 推理节点。两项新增 Node 正式发布并逐项核对版本、入口和 SHA 后，再提交 Skill。包外登记参数使用整数 `forge_version=1`。平台表单以 JSON 为字段参考，节点上传原包，Skill 上传原包及其对应的实测视频。脚本登记输入中的文件路径以各自 JSON 所在目录为基准。
 

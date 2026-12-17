@@ -26,6 +26,11 @@ if [[ ! -e upstream/PAMM ]]; then
     git checkout --detach 9cbb3d9397019959fc388157b3b5053e69cc16f5
   )
 fi
+if [[ ! -e operator-openpi-runner ]]; then
+  rev=$(python -c 'import json; print(json.load(open("benchmark-pamm/locks/openpi.json"))["commit"])')
+  git clone https://github.com/sxshco/operator-openpi-runner.git
+  git -C operator-openpi-runner checkout --detach "$rev"
+fi
 gw=dist/gateway-1.1.4-linux-x86_64.tar.gz
 if [[ ! -f $gw ]]; then
   curl --fail --location --retry 3 -o "$gw.part" https://github.com/PhyAgentOS/adapter-forge-gateway/releases/download/v1.1.4/forge-gateway-v1.1.4-ubuntu20.04-x86_64.tar.gz

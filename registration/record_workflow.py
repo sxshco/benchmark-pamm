@@ -23,7 +23,7 @@ from audit import check_episode, check_gateway, load, sha  # noqa: E402
 from compare_scores import compare  # noqa: E402
 from prepare_registration import local_install  # noqa: E402
 
-reg = R / "registration/pamm-0.1.0"
+reg = R / "registration/pamm-0.2.0"
 out = Path(sys.argv[1]).resolve()
 out.mkdir(mode=0o700, parents=True, exist_ok=False)
 log = out / "run.log"
@@ -64,7 +64,7 @@ def task():
         cmd([sys.executable, str(src / "registration/verify.py"), str(reg), "--packages-only"])
         gateway = R / "registry-deps/gateway-1.1.0-linux-x86_64.tar.gz"
         local_install(reg, gateway)
-        bundle = reg / "skill/artifacts/pamm-0.1.0.tar.gz"
+        bundle = reg / "skill/artifacts/pamm-0.2.0.tar.gz"
         digest = sha(bundle)
         assert locks["skill"]["sha256"] == digest
         cmd(["paos", "skill", "install", "--local", str(bundle), "--yes"])
@@ -79,7 +79,13 @@ def task():
             ]
         )
         emit("hash", digest)
-        event("Core " + version("phyagentos-ai") + " verified pamm 0.1.0 + 3 dependencies")
+        event("Core " + version("phyagentos-ai") + " verified pamm 0.2.0 + 3 dependencies")
+        event(
+            "openpi_infer "
+            + locks["nodes"]["openpi_infer"]["version"]
+            + "  /  "
+            + locks["nodes"]["openpi_infer"]["sha256"][:16]
+        )
         emit("phase", "Starting pi05 on PhyAgentOS")
         seen = {}
 
@@ -156,6 +162,7 @@ def task():
             shutil.copyfile(episode / name, out / name)
         audit = dict(
             kind="benchmark_workflow",
+            node_locks=locks["nodes"],
             profile="pi05",
             core_version=version("phyagentos-ai"),
             catalog=catalog,
@@ -178,7 +185,7 @@ def task():
             rollout_sha256=sha(out / "rollout.mp4"),
             trajectory=row["artifacts"],
         )
-        (out / "audit.json").write_text(json.dumps(audit, indent=2) + "\n")
+        (out / "audit.partial").write_text(json.dumps(audit, indent=2) + "\n")
         event("metrics.json      SHA-256 identical")
         event("metrics_trace     200/200 rows identical")
         emit("result", audit)
@@ -210,7 +217,7 @@ def label(s, r, c, n=1, style=""):
 
 
 mint = "color:#78dfbf;font-weight:bold;"
-label("PAMM     /     PHYAGENTOS     +     OPENPI", 0, 0, style=mint)
+label("PAMM   0.2.0    /    OPENPI RUNNER   0.1.0", 0, 0, style=mint)
 clock = label("", 0, 1, style="font-family:'DejaVu Sans Mono';color:#b8d6df")
 clock.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
 phase = label("Checking the installed artifacts", 1, 0, 2, "font-size:31px;font-weight:bold;")
@@ -356,13 +363,15 @@ ff.stdin.close()
 assert ff.wait() == 0
 (out / "events.txt").write_text("\n".join(lines) + "\n")
 if status == 0:
-    a = load(out / "audit.json")
+    draft = out / "audit.partial"
+    a = load(draft)
     a.update(
         video_sha256=sha(out / "workflow.mp4"),
         frames=frames,
         duration_s=frames / 10,
         wall_seconds=round(time.monotonic() - start, 3),
     )
-    (out / "audit.json").write_text(json.dumps(a, indent=2) + "\n")
+    draft.write_text(json.dumps(a, indent=2) + "\n")
+    draft.replace(out / "audit.json")
 print("Monitor exit", status, frames, flush=True)
 sys.exit(status)

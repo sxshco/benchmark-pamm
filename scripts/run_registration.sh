@@ -4,7 +4,7 @@ set -eo pipefail
 umask 077
 cd "${BP_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)}"
 source environments/activate.sh
-d=registration/pamm-0.1.0
+d=registration/pamm-0.2.0
 steps=${BP_EVIDENCE_STEPS:-4000}
 case "$steps" in
   4000|6000) ;;
@@ -28,7 +28,7 @@ printf 'Capture directory %s\n' "$capture"
 (
   set -eo pipefail
   python benchmark-pamm/scripts/prepare_registration.py --install-gateway "$gateway"
-  paos skill install --local "$d/skill/artifacts/pamm-0.1.0.tar.gz" --yes
+  paos skill install --local "$d/skill/artifacts/pamm-0.2.0.tar.gz" --yes
   diff -qr -x archive-manifest.json "$d/skill/source" "$HOME/.PhyAgentOS/skills/pamm"
   sha256sum "$d"/nodes/*/artifacts/*.tar.gz "$d"/skill/artifacts/*.tar.gz "$gateway"
   echo "GOAL agent40 case 00, seed 42, pi05, $steps steps: benchmark one or more verified home events and reproduce the scores. Full episode success is tracked separately."

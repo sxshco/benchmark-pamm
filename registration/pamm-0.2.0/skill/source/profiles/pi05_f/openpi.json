@@ -1,0 +1,59 @@
+{
+  "checkpoint": "F",
+  "horizon": 10,
+  "image_inputs": {
+    "image/main": "observation/image",
+    "image/second": "observation/wrist_image"
+  },
+  "image_size": [
+    224,
+    224
+  ],
+  "joints": [
+    "arm_dx",
+    "arm_dy",
+    "arm_dz",
+    "arm_drx",
+    "arm_dry",
+    "arm_drz",
+    "gripper",
+    "base_dx",
+    "base_dy",
+    "base_dyaw",
+    "torso",
+    "mode"
+  ],
+  "metadata": {
+    "repo": "pamm-project/pamm-franka-simulation-pi0.5",
+    "revision": "4d88ea0e3788a59189350130781f6d24d7cb17a8",
+    "variant": "F"
+  },
+  "mode": "session_endpoint",
+  "norm_file": "assets/pamm/franka_tidy_F/norm_stats.json",
+  "norm_sha256": "48621325c3d23e6b9c750a5d3113738bf3dea46952dd279cc478b11aec74df38",
+  "policy_id": "pi05_pamm_f",
+  "state_joints": [
+    "right_joint_1",
+    "right_joint_2",
+    "right_joint_3",
+    "right_joint_4",
+    "right_joint_5",
+    "right_joint_6",
+    "right_joint_7",
+    "gripper",
+    "base_x",
+    "base_y",
+    "base_cos",
+    "base_sin",
+    "torso",
+    "eef_x",
+    "eef_y",
+    "eef_z",
+    "eef_qx",
+    "eef_qy",
+    "eef_qz",
+    "eef_qw"
+  ],
+  "sync": "strict",
+  "train_config": "pi05_pamm_F"
+}

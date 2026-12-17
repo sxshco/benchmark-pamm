@@ -8,7 +8,7 @@ import pytest
 
 from registration.verify import verify
 
-BUNDLES = Path(__file__).resolve().parents[1] / "registration" / "pamm-0.1.0"
+BUNDLES = Path(__file__).resolve().parents[1] / "registration" / "pamm-0.2.0"
 
 
 def test_committed_archives_and_inventory():
@@ -24,9 +24,9 @@ def workspace(tmp_path):
     "name,field,value",
     [
         ("locks.json", "nodes.gateway.sha256", "0" * 64),
-        ("nodes/pamm_benchmark/node.json", "metadata.entrypoint", "pamm_openpi_infer"),
-        ("nodes/pamm_openpi_infer/node.json", "metadata.source.commit_sha", "0" * 40),
-        ("nodes/pamm_openpi_infer/node.json", "metadata.repository", "other-wrong-type"),
+        ("nodes/pamm_benchmark/node.json", "metadata.entrypoint", "openpi_infer"),
+        ("nodes/openpi_infer/node.json", "metadata.source.commit_sha", "0" * 40),
+        ("nodes/openpi_infer/node.json", "metadata.repository", "other-wrong-type"),
         ("skill/skill.draft.json", "metadata.forge_version", 2),
         ("skill/skill.draft.json", "metadata.profile_labels", {"unknown": "MIX"}),
     ],
@@ -44,7 +44,7 @@ def test_invalid_registration_fields(workspace, name, field, value):
         verify(workspace, require_video=False)
 
 
-@pytest.mark.parametrize("filename", ["source/skill.yaml", "artifacts/pamm-0.1.0.tar.gz"])
+@pytest.mark.parametrize("filename", ["source/skill.yaml", "artifacts/pamm-0.2.0.tar.gz"])
 def test_changed_bytes(workspace, filename):
     with (workspace / "skill" / filename).open("ab") as f:
         f.write(b"\n")

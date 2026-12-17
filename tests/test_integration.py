@@ -10,6 +10,10 @@ import numpy as np
 import pytest
 from forge_msgs import JointState
 from forge_tool import ToolEndpointError
+from openpi_profiles import profile
+from openpi_runner.config import Config
+from openpi_runner.model import ChunkPolicy
+from openpi_runner.node import PolicyNode
 
 from _core import batch
 from _core.adapter import BenchmarkAdapter
@@ -18,8 +22,6 @@ from _core.plan import build_plan, describe
 from adapters.pamm_adapter import PAMMAdapter
 from bench_tool.endpoints import BenchmarkEndpoint
 from main import BenchmarkNode
-from policy.model import ChunkPolicy
-from policy.node import PolicyNode
 
 
 def test_native_catalogs():
@@ -110,21 +112,29 @@ def test_chunk_reset(monkeypatch):
         calls.append(obs)
         return {"actions": np.full((10, 12), len(calls))}
 
-    runner = ChunkPolicy("C", NS(infer=infer))
+    runner = ChunkPolicy(Config(**profile("C")), NS(infer=infer, _rng=None))
     obs = frame()
+
+    def step():
+        return runner.act(
+            obs["observation/state"],
+            {port: obs[name] for port, name in runner.config.image_inputs.items()},
+            obs["prompt"],
+        )
+
     with pytest.raises(RuntimeError):
-        runner.act(obs)
+        step()
     runner.reset(3)
     for _ in range(10):
-        assert runner.act(obs)[0] == 1
-    assert runner.act(obs)[0] == 2
+        assert step()[0] == 1
+    assert step()[0] == 2
     assert runner.decisions == 2 and runner.steps == 11
     runner.reset(4)
-    assert runner.act(obs)[0] == 3 and runner.decisions == 1 and runner.model._rng == 4
+    assert step()[0] == 3 and runner.decisions == 1 and runner.model._rng == 4
     runner.reset(5)
     runner.model.infer = lambda _: {"actions": np.full((10, 12), np.nan)}
     with pytest.raises(ValueError):
-        runner.act(obs)
+        step()
     assert len(runner.queue) == 0
     for key, value in [
         ("observation/state", np.zeros(19)),
@@ -136,7 +146,7 @@ def test_chunk_reset(monkeypatch):
 
 
 def test_ignore_stale_packets():
-    runner = PolicyNode(None, ChunkPolicy("G", NS()))
+    runner = PolicyNode(None, ChunkPolicy(Config(**profile("G")), NS()))
     runner.session = NS(active=True)
     runner.episode = "new"
     for generation, idx in [("old", 0), ("new", 1)]:

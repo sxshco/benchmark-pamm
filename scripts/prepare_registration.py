@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 import yaml
-from build import OUT, VERSION, R, pack, sha
+from build import OUT, RUNNER, VERSION, R, pack, sha
 from PhyAgentOS.skill_runtime.archive import ArchiveValidator
 from PhyAgentOS.skill_runtime.installer import NodeInstaller, SkillInstaller
 
@@ -25,7 +25,7 @@ GATEWAY = {
 }
 NODES = {
     "pamm_benchmark": ("other", "other-benchmark-pamm", "PAMM 移动操作仿真测评"),
-    "pamm_openpi_infer": ("operator", "operator-pamm-openpi", "PAMM π0.5 动作推理"),
+    "openpi_infer": ("operator", "operator-openpi-runner", "OpenPI 动作推理"),
 }
 LABELS = {
     "pi05": "MIX 混合偏好",
@@ -51,13 +51,15 @@ def node_metadata(key, lock):
         field: lock[field]
         for field in ("artifact_id", "version", "platform", "arch", "entrypoint", "artifact_type")
     }
+    source = RUNNER["source"] if key == "openpi_infer" else SOURCE
+    commit = RUNNER["commit"] if key == "openpi_infer" else COMMIT
     meta.update(
         node_type=kind,
         display_name=display,
         repository=repo,
-        github_url=SOURCE,
+        github_url=source,
         forge_version=1,
-        source=dict(ref_type="commit", ref=COMMIT, commit_sha=COMMIT, path="."),
+        source=dict(ref_type="commit", ref=commit, commit_sha=commit, path="."),
     )
     return meta
 
@@ -89,7 +91,7 @@ def stage(dest):
         node = dest / "nodes" / key
         (node / "artifacts").mkdir(parents=True)
         lock = locks[key]
-        name = f"{key}-{VERSION}-linux-x86_64.tar.gz"
+        name = f"{key}-{lock['version']}-linux-x86_64.tar.gz"
         target = node / "artifacts" / name
         shutil.copyfile(OUT / name, target)
         assert digest(target) == lock["sha256"]
@@ -98,11 +100,15 @@ def stage(dest):
             dict(
                 kind="node",
                 name=key,
-                version=VERSION,
+                version=lock["version"],
                 bundle="artifacts/" + name,
                 metadata=node_metadata(key, lock),
             ),
         )
+        if key == "openpi_infer" and json.loads((node / "node.json").read_text()) != json.loads(
+            (OUT / "openpi-node.json").read_text()
+        ):
+            raise ValueError("Runner metadata drift")
     files = {}
     for path in sorted(source.rglob("*")):
         if path.is_file() and path.name != "archive-manifest.json":
@@ -142,6 +148,7 @@ def stage(dest):
                 size=(artifacts / archive.name).stat().st_size,
             ),
             nodes=locks,
+            runner=RUNNER,
             source=SOURCE,
             commit=COMMIT,
         ),
@@ -165,7 +172,7 @@ def local_install(dest, gateway):
         path = (
             gateway
             if key == "gateway"
-            else dest / "nodes" / key / "artifacts" / f"{key}-{VERSION}-linux-x86_64.tar.gz"
+            else dest / "nodes" / key / "artifacts" / f"{key}-{lock.version}-linux-x86_64.tar.gz"
         )
         assert digest(path) == lock.sha256
         installer.install(path, lock)

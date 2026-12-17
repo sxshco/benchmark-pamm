@@ -1,0 +1,28 @@
+nodes:
+  - id: gateway
+    path: ${FORGE_RUNTIME_BIN}/gateway
+    args: --config gateway.yaml
+    inputs:
+      tick: dora/timer/millis/50
+      benchmark_tool_in: {source: pamm_benchmark/tool_out, queue_size: 32}
+      policy_tool_in: {source: policy/tool_out, queue_size: 32}
+    outputs: [tool_response, benchmark_tool_out, policy_tool_out]
+  - id: pamm_benchmark
+    path: ${FORGE_RUNTIME_BIN}/pamm_benchmark
+    inputs:
+      tick: dora/timer/millis/100
+      tool_in: {source: gateway/benchmark_tool_out, queue_size: 32}
+      action: {source: policy/action, queue_size: 4}
+      policy_command_status: {source: policy/policy_command_status, queue_size: 16}
+    outputs: [tool_out, proprio_state, image/main, image/second, policy_command, benchmark_status, benchmark_result]
+  - id: policy
+    path: ${FORGE_RUNTIME_BIN}/openpi_infer
+    args: infer --config openpi.json
+    inputs:
+      tick: dora/timer/millis/500
+      tool_in: {source: gateway/policy_tool_out, queue_size: 32}
+      policy_command: {source: pamm_benchmark/policy_command, queue_size: 16}
+      proprio_state: pamm_benchmark/proprio_state
+      image/main: pamm_benchmark/image/main
+      image/second: pamm_benchmark/image/second
+    outputs: [tool_out, action, policy_command_status]
